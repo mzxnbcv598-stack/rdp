@@ -1,0 +1,29 @@
+name: Ubuntu RDP
+
+on: 
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Connect to Tailscale
+      uses: tailscale/github-action@v2
+      with:
+        oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+        oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+        tags: tag:prod
+
+    - name: Install Desktop and RDP
+      run: |
+        sudo apt update
+        sudo apt install -y xfce4 xfce4-goodies mofos xrdp
+        sudo adduser xrdp ssl-cert
+        echo "ubuntu:YourSecurePassword123" | sudo chpasswd
+        sudo systemctl restart xrdp
+
+    - name: Keep Alive
+      run: sleep 21600
